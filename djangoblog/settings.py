@@ -330,16 +330,21 @@ ADMINS = [('admin', os.environ.get('DJANGO_ADMIN_EMAIL') or 'admin@admin.com')]
 WXADMIN = os.environ.get(
     'DJANGO_WXADMIN_PASSWORD') or '995F03AC401D6CABABAEF756FC4D43C7'
 
+# 1. 检查是否在 Vercel 运行，如果不在 Vercel 或者是本地开发，才去创建日志文件夹
+IS_VERCEL = os.environ.get('VERCEL')
+
 LOG_PATH = os.path.join(BASE_DIR, 'logs')
-if not os.path.exists(LOG_PATH):
+if not IS_VERCEL and not os.path.exists(LOG_PATH):
     os.makedirs(LOG_PATH, exist_ok=True)
 
+# 2. 基础日志配置
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'root': {
         'level': 'INFO',
-        'handlers': ['console', 'log_file'],
+        # 如果是 Vercel 环境，root 只走 console，避免触发 log_file 报错
+        'handlers': ['console'] if IS_VERCEL else ['console', 'log_file'],
     },
     'formatters': {
         'verbose': {
@@ -367,8 +372,8 @@ LOGGING = {
             'encoding': 'utf-8'
         },
         'console': {
-            'level': 'DEBUG',
-            'filters': ['require_debug_true'],
+            'level': 'INFO' if IS_VERCEL else 'DEBUG', # Vercel 上强制开启 INFO 级别展示，本地 Debug 依然看 DEBUG
+            # 去掉 'filters': ['require_debug_true']，让 Vercel 在非 DEBUG 模式下也能在控制台打印日志
             'class': 'logging.StreamHandler',
             'formatter': 'verbose'
         },
@@ -383,7 +388,7 @@ LOGGING = {
     },
     'loggers': {
         'djangoblog': {
-            'handlers': ['log_file', 'console'],
+            'handlers': ['console'] if IS_VERCEL else ['log_file', 'console'],
             'level': 'INFO',
             'propagate': True,
         }
