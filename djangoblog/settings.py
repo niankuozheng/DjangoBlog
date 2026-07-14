@@ -415,7 +415,11 @@ STATICFILES_FINDERS = (
     'compressor.finders.CompressorFinder',
 )
 # 开发模式下禁用压缩，使用Vite处理静态资源
-COMPRESS_ENABLED = not DEBUG
+#COMPRESS_ENABLED = not DEBUG
+if os.environ.get('VERCEL'):
+    COMPRESS_ENABLED = False
+else:
+    COMPRESS_ENABLED = not DEBUG
 # 根据环境变量决定是否启用离线压缩
 COMPRESS_OFFLINE = os.environ.get('COMPRESS_OFFLINE', 'False').lower() == 'true'
 
@@ -461,7 +465,7 @@ COMPRESS_CSS_COMPRESSOR = 'compressor.css.CssCompressor'
 COMPRESS_JS_COMPRESSOR = 'compressor.js.JsCompressor'
 
 # 静态文件缓存配置
-STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
+#STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
 
 # 浏览器缓存配置（通过中间件或服务器配置）
 COMPRESS_URL = STATIC_URL
