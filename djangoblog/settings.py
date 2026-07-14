@@ -70,6 +70,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
 
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # 插入这一行
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
     'django.middleware.gzip.GZipMiddleware',
@@ -265,15 +266,27 @@ HAYSTACK_SIGNAL_PROCESSOR = 'haystack.signals.RealtimeSignalProcessor'
 AUTHENTICATION_BACKENDS = [
     'accounts.user_login_backend.EmailOrUsernameModelBackend']
 
-STATIC_ROOT = os.path.join(BASE_DIR, 'collectedstatic')
-
+# 1. 静态文件的 URL 前缀（保持不变）
 STATIC_URL = '/static/'
-STATICFILES = os.path.join(BASE_DIR, 'static')
 
-# 添加插件静态文件目录
+# 2. 收集静态文件后的物理存放目录
+# 在 Vercel 部署阶段，Vercel 会运行编译，Whitenoise 需要一个临时的物理目录来存放收集到的全量静态文件
+# 我们把它改名为 'staticfiles'（这也是 Whitenoise 官方推荐的命名）
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+# 3. 告诉 Django 去哪些地方寻找源静态文件
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'plugins'),  # 让Django能找到插件的静态文件
+    os.path.join(BASE_DIR, 'static'),   # 修复原配置：把项目根目录的 static 文件夹加进来
+    os.path.join(BASE_DIR, 'plugins'),  # 保留原配置：让 Django 能找到插件的静态文件
 ]
+
+# 4. 激活 Whitenoise 的压缩和持久缓存引擎（针对 Django 4.2+ 及更新版本）
+# 这一步非常关键，它能让 Vercel 在没有 Nginx 的情况下，直接通过 Python 高效、带缓存地输出静态文件
+STORAGES = {
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 # Vite开发服务器URL（开发模式）
 VITE_DEV_SERVER_URL = 'http://localhost:5173'
