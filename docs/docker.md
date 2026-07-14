@@ -74,10 +74,10 @@ docker pull liangliangyy/djangoblog:latest
 docker run -d \
   -p 8000:8000 \
   -e DJANGO_SECRET_KEY='your-strong-secret-key' \
-  -e DJANGO_MYSQL_HOST='your-mysql-host' \
-  -e DJANGO_MYSQL_USER='your-mysql-user' \
-  -e DJANGO_MYSQL_PASSWORD='your-mysql-password' \
-  -e DJANGO_MYSQL_DATABASE='djangoblog' \
+  -e DJANGO_DB_HOST='your-mysql-host' \
+  -e DJANGO_DB_USER='your-mysql-user' \
+  -e DJANGO_DB_PASSWORD='your-mysql-password' \
+  -e DJANGO_DB_NAME='djangoblog' \
   --name djangoblog \
   liangliangyy/djangoblog:latest
 ```
@@ -93,11 +93,11 @@ docker run -d \
 |-------------------------|--------------------------------------------------------------------------|---------------------------------------------------------------------|
 | `DJANGO_SECRET_KEY`     | `your-strong-secret-key`                                                 | **请务必修改为一个随机且复杂的字符串！**                            |
 | `DJANGO_DEBUG`          | `False`                                                                  | 是否开启 Django 的调试模式                                          |
-| `DJANGO_MYSQL_HOST`     | `mysql`                                                                  | 数据库主机名                                                        |
-| `DJANGO_MYSQL_PORT`     | `3306`                                                                   | 数据库端口                                                          |
-| `DJANGO_MYSQL_DATABASE` | `djangoblog`                                                             | 数据库名称                                                          |
-| `DJANGO_MYSQL_USER`     | `root`                                                                   | 数据库用户名                                                        |
-| `DJANGO_MYSQL_PASSWORD` | `djangoblog_123`                                                         | 数据库密码                                                          |
+| `DJANGO_DB_HOST`     | `mysql`                                                                  | 数据库主机名                                                        |
+| `DJANGO_DB_PORT`     | `3306`                                                                   | 数据库端口                                                          |
+| `DJANGO_DB_NAME` | `djangoblog`                                                             | 数据库名称                                                          |
+| `DJANGO_DB_USER`     | `root`                                                                   | 数据库用户名                                                        |
+| `DJANGO_DB_PASSWORD` | `djangoblog_123`                                                         | 数据库密码                                                          |
 | `DJANGO_REDIS_URL`      | `redis:6379/0`                                                           | Redis 连接地址 (用于缓存)                                           |
 | `DJANGO_ELASTICSEARCH_HOST` | `elasticsearch:9200`                                                 | Elasticsearch 主机地址                                              |
 | `DJANGO_EMAIL_HOST`     | `smtp.example.org`                                                       | 邮件服务器地址                                                      |

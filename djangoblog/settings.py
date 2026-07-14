@@ -11,6 +11,9 @@ https://docs.djangoproject.com/en/1.10/ref/settings/
 """
 import os
 import sys
+
+import dj_database_url
+#数据库
 from pathlib import Path
 
 from django.utils.translation import gettext_lazy as _
@@ -105,19 +108,25 @@ WSGI_APPLICATION = 'djangoblog.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/1.10/ref/settings/#databases
 
+# 默认本地连接串（即你的 Supabase 地址），如果在 Vercel 配置了 DATABASE_URL 则会自动覆盖
+DEFAULT_DATABASE_URL = os.environ.get('DATABASE_URL') or 'postgresql://postgres:你的本地密码@localhost:5432/你的本地数据库名'
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.environ.get('DJANGO_MYSQL_DATABASE') or 'djangoblog',
-        'USER': os.environ.get('DJANGO_MYSQL_USER') or 'root',
-        'PASSWORD': os.environ.get('DJANGO_MYSQL_PASSWORD') or 'root',
-        'HOST': os.environ.get('DJANGO_MYSQL_HOST') or '127.0.0.1',
-        'PORT': int(
-            os.environ.get('DJANGO_MYSQL_PORT') or 3306),
-        'OPTIONS': {
-            'charset': 'utf8mb4'},
-    }}
+    'default': dj_database_url.config(
+        default=DEFAULT_DATABASE_URL, 
+        conn_max_age=600,  # 保持连接，提升 Serverless 性能
+        ssl_require=True   # Supabase 强制要求开启 SSL 安全连接
+    )
+}
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME': os.environ.get('DJANGO_DB_NAME') or 'postgres',
+#         'USER': os.environ.get('DJANGO_DB_USER') or 'postgres',
+#         'PASSWORD': os.environ.get('DJANGO_DB_PASSWORD') or '????',
+#         'HOST': os.environ.get('DJANGO_DB_HOST') or 'db.kylgdjrbwaexqmlauvte.supabase.co',
+#         'PORT': int(os.environ.get('DJANGO_DB_PORT') or 5432),
+#     }}
 
 # Password validation
 # https://docs.djangoproject.com/en/1.10/ref/settings/#auth-password-validators

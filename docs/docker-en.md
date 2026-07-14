@@ -74,10 +74,10 @@ docker pull liangliangyy/djangoblog:latest
 docker run -d \
   -p 8000:8000 \
   -e DJANGO_SECRET_KEY='your-strong-secret-key' \
-  -e DJANGO_MYSQL_HOST='your-mysql-host' \
-  -e DJANGO_MYSQL_USER='your-mysql-user' \
-  -e DJANGO_MYSQL_PASSWORD='your-mysql-password' \
-  -e DJANGO_MYSQL_DATABASE='djangoblog' \
+  -e DJANGO_DB_HOST='your-mysql-host' \
+  -e DJANGO_DB_USER='your-mysql-user' \
+  -e DJANGO_DB_PASSWORD='your-mysql-password' \
+  -e DJANGO_DB_NAME='djangoblog' \
   --name djangoblog \
   liangliangyy/djangoblog:latest
 ```
@@ -93,11 +93,11 @@ Most of the project's configuration is managed through environment variables. Yo
 |---------------------------|--------------------------------------------------------------------------|---------------------------------------------------------------------|
 | `DJANGO_SECRET_KEY`       | `your-strong-secret-key`                                                 | **Must be changed to a random, complex string!**                    |
 | `DJANGO_DEBUG`            | `False`                                                                  | Toggles Django's debug mode.                                        |
-| `DJANGO_MYSQL_HOST`       | `mysql`                                                                  | Database hostname.                                                  |
-| `DJANGO_MYSQL_PORT`       | `3306`                                                                   | Database port.                                                      |
-| `DJANGO_MYSQL_DATABASE`   | `djangoblog`                                                             | Database name.                                                      |
-| `DJANGO_MYSQL_USER`       | `root`                                                                   | Database username.                                                  |
-| `DJANGO_MYSQL_PASSWORD`   | `djangoblog_123`                                                         | Database password.                                                  |
+| `DJANGO_DB_HOST`       | `mysql`                                                                  | Database hostname.                                                  |
+| `DJANGO_DB_PORT`       | `3306`                                                                   | Database port.                                                      |
+| `DJANGO_DB_NAME`   | `djangoblog`                                                             | Database name.                                                      |
+| `DJANGO_DB_USER`       | `root`                                                                   | Database username.                                                  |
+| `DJANGO_DB_PASSWORD`   | `djangoblog_123`                                                         | Database password.                                                  |
 | `DJANGO_REDIS_URL`        | `redis:6379/0`                                                           | Redis connection URL (for caching).                                 |
 | `DJANGO_ELASTICSEARCH_HOST`| `elasticsearch:9200`                                                 | Elasticsearch host address.                                         |
 | `DJANGO_EMAIL_HOST`       | `smtp.example.org`                                                       | Email server address.                                               |

@@ -27,6 +27,10 @@ FROM python:3.11
 ENV PYTHONUNBUFFERED=1
 WORKDIR /code/djangoblog/
 
+# 🌟 核心：在 apt-get update 之前加入这两行（以 Debian trixie/bookworm 为例换成阿里源）
+RUN sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list.d/debian.sources || \
+    sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list
+
 # Install system dependencies
 RUN apt-get update && \
     apt-get install default-libmysqlclient-dev gettext -y && \

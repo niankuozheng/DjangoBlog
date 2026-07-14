@@ -70,7 +70,7 @@ Before deploying the application, you need to edit the `deploy/k8s/configmap.yam
 
 **It is strongly recommended to change the following fields:**
 - `DJANGO_SECRET_KEY`: Change to a random, complex string.
-- `DJANGO_MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD`: Change to your own secure database password.
+- `DJANGO_DB_PASSWORD` and `MYSQL_ROOT_PASSWORD`: Change to your own secure database password.
 
 ```bash
 # Edit the ConfigMap file

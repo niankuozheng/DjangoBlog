@@ -30,11 +30,11 @@ services:
       - ./uploads:/code/djangoblog/uploads
     environment:
       - DJANGO_DEBUG=False
-      - DJANGO_MYSQL_DATABASE=djangoblog
-      - DJANGO_MYSQL_USER=root
-      - DJANGO_MYSQL_PASSWORD=QQQQwww123!@#
-      - DJANGO_MYSQL_HOST=db
-      - DJANGO_MYSQL_PORT=3306
+      - DJANGO_DB_NAME=djangoblog
+      - DJANGO_DB_USER=root
+      - DJANGO_DB_PASSWORD=QQQQwww123!@#
+      - DJANGO_DB_HOST=db
+      - DJANGO_DB_PORT=3306
       - DJANGO_REDIS_URL=redis:6379
     links:
       - db

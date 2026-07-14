@@ -70,7 +70,7 @@ kubectl apply -f deploy/k8s/pvc.yaml
 
 **强烈建议修改以下字段：**
 - `DJANGO_SECRET_KEY`: 修改为一个随机且复杂的字符串。
-- `DJANGO_MYSQL_PASSWORD` 和 `MYSQL_ROOT_PASSWORD`: 修改为您自己的数据库密码。
+- `DJANGO_DB_PASSWORD` 和 `MYSQL_ROOT_PASSWORD`: 修改为您自己的数据库密码。
 
 ```bash
 # 编辑 ConfigMap 文件
