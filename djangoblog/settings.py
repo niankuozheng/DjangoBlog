@@ -302,6 +302,16 @@ STORAGES = {
     },
 }
 
+# Vercel 上静态文件由 @vercel/static-build 单独输出，函数实例不持有 staticfiles 目录，
+# 因此无法读取 staticfiles/staticfiles.json 这个 manifest；关闭 Django 文件名哈希，
+# 让 {% static %} 直接返回原始路径，配合 /static/ 路由由 Vercel 边缘 serve。
+if os.environ.get('VERCEL'):
+    STORAGES = {
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        },
+    }
+
 # Vite开发服务器URL（开发模式）
 VITE_DEV_SERVER_URL = 'http://localhost:5173'
 

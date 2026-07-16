@@ -24,6 +24,13 @@ var/
 .installed.cfg
 *.egg
 
+# 项目生成的静态资源：Vercel 构建阶段会重新 collectstatic，不需要提交
+staticfiles/
+
+# 允许提交前端构建产物（Vercel 函数需要读取 Vite manifest）
+!blog/static/blog/dist/
+!blog/static/blog/dist/**
+
 # PyInstaller
 #  Usually these files are written by a python script from a template
 #  before PyInstaller builds the exe, so as to inject date/other infos into it.
@@ -64,6 +71,10 @@ target/
 .iml
 # virtualenv
 venv/
+
+# 本地环境变量 / WorkBuddy 工作记忆（示例文件 .env.example 可提交）
+.env
+.workbuddy/
 
 collectedstatic/
 djangoblog/whoosh_index/
