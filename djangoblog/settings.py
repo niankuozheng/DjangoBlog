@@ -39,9 +39,15 @@ DEBUG = env_to_bool('DJANGO_DEBUG', True)
 TESTING = len(sys.argv) > 1 and sys.argv[1] == 'test'
 
 # ALLOWED_HOSTS = []
-ALLOWED_HOSTS = ['*', '127.0.0.1', 'example.com']
+ALLOWED_HOSTS = [
+    '127.0.0.1', 'localhost',
+    os.environ.get('DJANGO_ALLOWED_HOST', 'example.com'),
+    '.vercel.app',
+]
 # django 4.0新增配置
-CSRF_TRUSTED_ORIGINS = ['http://example.com']
+CSRF_TRUSTED_ORIGINS = ['https://example.com']
+if os.environ.get('DJANGO_CSRF_ORIGIN'):
+    CSRF_TRUSTED_ORIGINS.append(os.environ['DJANGO_CSRF_ORIGIN'])
 # Application definition
 
 
@@ -112,10 +118,13 @@ WSGI_APPLICATION = 'djangoblog.wsgi.application'
 # 默认本地连接串（即你的 Supabase 地址），如果在 Vercel 配置了 DATABASE_URL 则会自动覆盖
 DEFAULT_DATABASE_URL = os.environ.get('DATABASE_URL') or 'postgresql://postgres:你的本地密码@localhost:5432/你的本地数据库名'
 
+# Supabase 两种地址：直连 5432 可用持久连接(conn_max_age=600)；
+# 事务模式池化 6543（serverless 推荐）不支持跨请求持久连接，必须设为 0，否则会报 "server closed the connection unexpectedly"
+_db_conn_max_age = 0 if ':6543' in DEFAULT_DATABASE_URL else 600
 DATABASES = {
     'default': dj_database_url.config(
-        default=DEFAULT_DATABASE_URL, 
-        conn_max_age=600,  # 保持连接，提升 Serverless 性能
+        default=DEFAULT_DATABASE_URL,
+        conn_max_age=_db_conn_max_age,
         ssl_require=True   # Supabase 强制要求开启 SSL 安全连接
     )
 }
@@ -262,6 +271,11 @@ else:
 
 # Automatically update searching index
 HAYSTACK_SIGNAL_PROCESSOR = 'haystack.signals.RealtimeSignalProcessor'
+# Vercel 只读文件系统：关闭实时写索引，Whoosh 索引改放可写的 /tmp
+# （副作用：冷启动后索引丢失，需重新 rebuild_index；若要生产级搜索请配置 DJANGO_ELASTICSEARCH_HOST）
+if os.environ.get('VERCEL') and 'whoosh' in HAYSTACK_CONNECTIONS['default'].get('ENGINE', '').lower():
+    HAYSTACK_SIGNAL_PROCESSOR = 'haystack.signals.BaseSignalProcessor'
+    HAYSTACK_CONNECTIONS['default']['PATH'] = '/tmp/whoosh_index'
 # Allow user login with username and password
 AUTHENTICATION_BACKENDS = [
     'accounts.user_login_backend.EmailOrUsernameModelBackend']
@@ -473,6 +487,26 @@ COMPRESS_ROOT = STATIC_ROOT
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'uploads')
 MEDIA_URL = '/media/'
+
+# Vercel 文件系统只读，上传文件改走对象存储（Supabase Storage 的 S3 兼容接口）
+# 需要环境变量：SUPABASE_S3_ACCESS_KEY / SUPABASE_S3_SECRET_KEY / SUPABASE_PROJECT_REF
+# 可选：SUPABASE_BUCKET（默认 blog-media）、SUPABASE_REGION（默认 us-east-1）
+# 注意：对应 bucket 需在 Supabase 中设为 Public
+if os.environ.get('VERCEL') and os.environ.get('SUPABASE_S3_ACCESS_KEY'):
+    DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+    AWS_ACCESS_KEY_ID = os.environ['SUPABASE_S3_ACCESS_KEY']
+    AWS_SECRET_ACCESS_KEY = os.environ['SUPABASE_S3_SECRET_KEY']
+    AWS_STORAGE_BUCKET_NAME = os.environ.get('SUPABASE_BUCKET', 'blog-media')
+    _supabase_ref = os.environ['SUPABASE_PROJECT_REF']
+    AWS_S3_ENDPOINT_URL = f'https://{_supabase_ref}.supabase.co/storage/v1/s3'
+    AWS_S3_CUSTOM_DOMAIN = f'{_supabase_ref}.supabase.co/storage/v1/object/public'
+    AWS_LOCATION = AWS_STORAGE_BUCKET_NAME
+    AWS_DEFAULT_ACL = 'public-read'
+    AWS_QUERYSTRING_AUTH = False
+    AWS_S3_REGION_NAME = os.environ.get('SUPABASE_REGION', 'us-east-1')
+    MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{AWS_STORAGE_BUCKET_NAME}/'
+    MEDIA_ROOT = ''
+
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 
 
