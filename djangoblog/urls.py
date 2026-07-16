@@ -17,11 +17,10 @@ from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
 from django.contrib.sitemaps.views import sitemap
-from django.views.static import serve
+from django.http import HttpResponse, HttpResponseNotFound, JsonResponse
 from django.urls import path, include
 from django.urls import re_path
 from haystack.views import search_view_factory
-from django.http import JsonResponse
 import time
 
 from blog.views import EsSearchView
@@ -54,10 +53,25 @@ def health_check(request):
         'timestamp': time.time()
     })
 
+
+def serve_favicon(request):
+    """
+    Vercel 纯函数部署：站点根 favicon 不走 /static/，Whitenoise 不处理，
+    用 HttpResponse 直接返回项目根 favicon.ico 的内容（避免 FileResponse 在
+    Vercel WSGI 适配下可能出现空响应的问题）。
+    """
+    from pathlib import Path
+    favicon_path = Path(settings.BASE_DIR) / 'favicon.ico'
+    if favicon_path.exists():
+        return HttpResponse(
+            favicon_path.read_bytes(),
+            content_type='image/vnd.microsoft.icon'
+        )
+    return HttpResponseNotFound()
+
+
 urlpatterns = [
-    # Vercel 纯函数部署：站点根 favicon 不走 /static/，Whitenoise 不处理，
-    # 因此用 Django 直接 serve 项目根下的 favicon.ico。
-    path('favicon.ico', serve, {'document_root': settings.BASE_DIR, 'path': 'favicon.ico'}, name='favicon'),
+    path('favicon.ico', serve_favicon, name='favicon'),
     path('i18n/', include('django.conf.urls.i18n')),
     path('health/', health_check, name='health_check'),
 ]
