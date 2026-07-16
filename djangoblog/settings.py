@@ -294,23 +294,16 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'plugins'),  # 保留原配置：让 Django 能找到插件的静态文件
 ]
 
-# 4. 激活 Whitenoise 的压缩和持久缓存引擎（针对 Django 4.2+ 及更新版本）
-# 这一步非常关键，它能让 Vercel 在没有 Nginx 的情况下，直接通过 Python 高效、带缓存地输出静态文件
+# 4. 激活 Whitenoise 的压缩和持久缓存引擎（针对 Django 4.2+）
+# 本地 collectstatic 把静态文件收集到 staticfiles/ 并提交到仓库，
+# Vercel 上的 @vercel/python 函数通过 Whitenoise 直接 serve（无需单独的静态构建步骤）。
+# 用 CompressedStaticFilesStorage（不做 CSS 引用校验/文件名哈希），
+# 因为本仓库的 bootstrap.min.css 引用了缺失的 glyphicons 字体，Manifest 模式会在 post-process 阶段报错。
 STORAGES = {
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
-
-# Vercel 上静态文件由 @vercel/static-build 单独输出，函数实例不持有 staticfiles 目录，
-# 因此无法读取 staticfiles/staticfiles.json 这个 manifest；关闭 Django 文件名哈希，
-# 让 {% static %} 直接返回原始路径，配合 /static/ 路由由 Vercel 边缘 serve。
-if os.environ.get('VERCEL'):
-    STORAGES = {
-        "staticfiles": {
-            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
-        },
-    }
 
 # Vite开发服务器URL（开发模式）
 VITE_DEV_SERVER_URL = 'http://localhost:5173'

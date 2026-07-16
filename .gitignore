@@ -24,10 +24,9 @@ var/
 .installed.cfg
 *.egg
 
-# 项目生成的静态资源：Vercel 构建阶段会重新 collectstatic，不需要提交
-staticfiles/
-
-# 允许提交前端构建产物（Vercel 函数需要读取 Vite manifest）
+# 静态资源：collectstatic 产物 staticfiles/ 需提交到仓库
+# （Vercel 由 @vercel/python 函数 + Whitenoise 直接提供，避免构建期在 Node 环境跑 pip 失败）
+# 前端 Vite 构建产物也需提交（函数需读取 .vite/manifest.json）
 !blog/static/blog/dist/
 !blog/static/blog/dist/**
 
