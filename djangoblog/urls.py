@@ -17,6 +17,7 @@ from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
 from django.contrib.sitemaps.views import sitemap
+from django.views.static import serve
 from django.urls import path, include
 from django.urls import re_path
 from haystack.views import search_view_factory
@@ -54,6 +55,9 @@ def health_check(request):
     })
 
 urlpatterns = [
+    # Vercel 纯函数部署：站点根 favicon 不走 /static/，Whitenoise 不处理，
+    # 因此用 Django 直接 serve 项目根下的 favicon.ico。
+    path('favicon.ico', serve, {'document_root': settings.BASE_DIR, 'path': 'favicon.ico'}, name='favicon'),
     path('i18n/', include('django.conf.urls.i18n')),
     path('health/', health_check, name='health_check'),
 ]
